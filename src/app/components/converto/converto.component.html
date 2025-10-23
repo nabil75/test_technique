@@ -1,0 +1,98 @@
+<div class="converter-container">
+  <div class="converter">
+    <mat-card class="converter">
+      <div class="row">
+        <h3>Taux EUR / USD =</h3>
+        <h3>{{ tauxEURUSD | number : "1.4-4" }}</h3>
+
+        <span class="vertical-line"></span>
+
+        <h3>Taux Fixe ({{ modeEuro }}) =</h3>
+        <input
+          matInput
+          type="number"
+          [(ngModel)]="tauxFixe"
+          placeholder="Taux fixe à appliquer"
+          (ngModelChange)="changerTaux()"
+        />
+      </div>
+
+      <div class="row">
+        <div class="row">
+          <h5>Passer à</h5>
+          <button class="btn-go" (click)="changerMode()">
+            {{ modeDollar }}
+          </button>
+        </div>
+
+        <div class="row">
+          <input
+            matInput
+            type="number"
+            [(ngModel)]="inputValue"
+            placeholder="Montant à convertir"
+            (ngModelChange)="mettreAJourResultat()"
+          />
+          <h1>{{ modeEuro }}</h1>
+        </div>
+
+        <h1>= {{ resultat | number : "1.2-4" }} {{ modeDollar }}</h1>
+      </div>
+
+      <mat-divider></mat-divider>
+    </mat-card>
+
+    <!-- Tableau d'historique -->
+    <mat-card *ngIf="history.data.length > 0" class="history-card">
+      <h3>Historique des 5 dernières conversions</h3>
+
+      <table mat-table [dataSource]="history" class="mat-elevation-z2">
+        <!-- Colonne : Valeur initiale -->
+        <ng-container matColumnDef="tauxReel">
+          <th mat-header-cell *matHeaderCellDef>Taux réel</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.tauxReel | number : "1.2-4" }} {{ row.mode }}
+          </td>
+        </ng-container>
+
+        <!-- Colonne : Valeur calculée -->
+        <ng-container matColumnDef="tauxSaisi">
+          <th mat-header-cell *matHeaderCellDef>Taux saisi</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.tauxSaisi | number : "1.2-4" }}
+          </td>
+        </ng-container>
+
+        <!-- Colonne : Taux réel -->
+        <ng-container matColumnDef="valeurInitiale">
+          <th mat-header-cell *matHeaderCellDef>Valeur Initiale</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.input | number : "1.4-4" }}
+            {{ row.mode === "EUR" ? "USD" : "EUR" }}
+          </td>
+        </ng-container>
+
+        <!-- Colonne : Taux saisi -->
+        <ng-container matColumnDef="valeurCalculee">
+          <th mat-header-cell *matHeaderCellDef>Valeur Calculée</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.resultat ? (row.resultat | number : "1.4-4") : "-" }}
+            {{ row.mode === "EUR" ? "EUR" : "USD" }}
+          </td>
+        </ng-container>
+
+        <!-- Colonne : Date -->
+        <ng-container matColumnDef="timestamp">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.timestamp | date : "dd/MM/yyyy HH:mm:ss" }}
+          </td>
+        </ng-container>
+
+        <!-- Lignes -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </mat-card>
+  </div>
+</div>
